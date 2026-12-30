@@ -9,6 +9,7 @@ import { CampRegistrationsModule } from './camp-registrations/camp-registrations
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { envSchema } from './config/env.js';
 import { CoreModule } from './core/core.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 import { databaseOptions } from './database/options.js';
 import { DonationCampsModule } from './donation-camps/donation-camps.module.js';
 import { DonationsModule } from './donations/donations.module.js';
@@ -38,6 +39,7 @@ import { PatientsModule } from './patients/patients.module.js';
     DonationCampsModule,
     CampRegistrationsModule,
     AdminModule,
+    DashboardModule,
   ],
   controllers: [HealthController],
   providers: [
