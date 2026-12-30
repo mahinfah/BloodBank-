@@ -5,6 +5,8 @@ import { Client } from 'pg';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { APP_OPTIONS, prepareApp } from '../../src/app-setup.js';
 import { PasswordService } from '../../src/auth/password.service.js';
 import { TokenService } from '../../src/auth/token.service.js';
 import {
@@ -63,7 +65,7 @@ export class World {
       DB_NAME: world.dbName,
       JWT_SECRET: randomBytes(32).toString('hex'),
       BCRYPT_SALT_ROUNDS: '4',
-      SMS_DRIVER: 'console',
+      PHONE_CHECK: 'console',
       JOBS_ENABLED: 'false',
       ...extraEnv,
     });
@@ -81,7 +83,12 @@ export class World {
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    this.app = module.createNestApplication({ logger: false });
+    const app = module.createNestApplication<NestExpressApplication>({
+      ...APP_OPTIONS,
+      logger: false,
+    });
+    prepareApp(app);
+    this.app = app;
     await this.app.init();
     this.db = this.app.get(DataSource);
     this.jobs = this.app.get(JobsService);

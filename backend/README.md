@@ -7,8 +7,8 @@ It is built with NestJS, TypeORM, and PostgreSQL with PostGIS. It started from t
 ## Before real use
 
 1. **A blood bank must confirm the medical rules:** the waiting periods (120 days for men, 180 for women), age, weight and the blood group tables. The rules can be changed with `PUT /settings/{key}`. The group tables are in `src/matching/compatibility.ts`.
-2. **An SMS provider must be connected** in `src/auth/phone.service.ts`. Until then, phone codes appear only in the server log on a development computer, so nobody can verify a phone in production.
-3. **Email and web alerts need their own keys** in `.env`. Without them, alerts are saved but marked as skipped.
+2. **The WhatsApp phone check must be set up** with your own Meta app and number, as described below. It has been tested with imitation messages only, not with Meta itself.
+3. **Email and web alerts need their own keys** in `.env`. Without them, alerts are saved but marked as skipped. Both can be free, see below.
 4. There is no general limit on sign-in attempts yet. Add one at the host or in the app.
 
 ## Start it
@@ -25,6 +25,36 @@ npm run start:dev
 ```
 
 The API runs on `http://localhost:3000`. The list of routes is on `http://localhost:3000/api`.
+
+## Free providers
+
+Prices and limits were checked on 30 December 2026.
+
+| Need | Free choice | Limit |
+| --- | --- | --- |
+| Phone check | WhatsApp Cloud API, receiving only | [Meta does not charge for messages from users to businesses](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) |
+| Web alerts | Web push with your own VAPID keys | No account and no fee |
+| Email alerts | [Brevo](https://www.brevo.com/products/transactional-email/) over SMTP | 300 emails a day, no card |
+
+### How the WhatsApp phone check works
+
+1. `POST /auth/phone/start` returns a `link`. It opens WhatsApp with a ready message that holds a code.
+2. The person presses Send. Meta passes the message and the sender's number to `POST /webhooks/whatsapp`.
+3. The phone is verified only if the code is valid **and** the message came from the number in the account.
+4. The web app asks `GET /auth/phone/status` until `verified` is true. If it cannot work, `problem` says why:
+   - `OTHER_NUMBER`: the message came from a different phone.
+   - `HIDDEN_NUMBER`: WhatsApp did not share the number. This can happen to people who have set a WhatsApp username. There is no free way around this yet, so an admin or the team must decide how to help them.
+
+**The server never replies on WhatsApp.** Since 1 October 2026 Meta charges for replies after the first 1,000 a month, and needs a payment method for any reply. The result is shown on the website instead.
+
+### Set up WhatsApp
+
+1. Get a phone number that you own and that can receive an SMS or a call. It must not be in use on WhatsApp.
+2. At [developers.facebook.com](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started), create an app with the use case "Connect with customers through WhatsApp", and add the number to it.
+3. Put the API on a public `https://` address with a real certificate. Meta refuses self-signed ones.
+4. Fill in the `WHATSAPP_` settings in `.env`, set `PHONE_CHECK=whatsapp`, and start the server.
+5. In the app's WhatsApp configuration, enter `https://your-address/webhooks/whatsapp` and your verify token, and subscribe to `messages`.
+6. Switch the app to Live mode. Meta does not send some webhooks in Dev mode.
 
 ## Where the donor's unique features are
 

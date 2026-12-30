@@ -1,6 +1,7 @@
 import type { DataSourceOptions } from 'typeorm';
 import { ALL_ENTITIES } from '../db/index.js';
 import { InitialSchema1798600000000 } from './migrations/1798600000000-InitialSchema.js';
+import { WhatsAppPhoneCheck1798700000000 } from './migrations/1798700000000-WhatsAppPhoneCheck.js';
 
 /** Used by the app, the migration command and the tests, so they can never differ. */
 export function databaseOptions(
@@ -19,7 +20,7 @@ export function databaseOptions(
     password: need('DB_PASSWORD'),
     database: need('DB_NAME'),
     entities: ALL_ENTITIES,
-    migrations: [InitialSchema1798600000000],
+    migrations: [InitialSchema1798600000000, WhatsAppPhoneCheck1798700000000],
     // Table changes happen only through migrations.
     synchronize: false,
   };

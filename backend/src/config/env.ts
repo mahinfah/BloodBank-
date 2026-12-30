@@ -5,6 +5,15 @@ const secret = Joi.string()
   .invalid('change_me_to_a_long_random_string_please')
   .required();
 
+/** Needed only when phones are checked through WhatsApp. */
+const forWhatsApp = (rule: Joi.StringSchema) =>
+  Joi.when('PHONE_CHECK', {
+    is: 'whatsapp',
+    // oxlint-disable-next-line unicorn/no-thenable -- this is how Joi writes conditions
+    then: rule.required(),
+    otherwise: Joi.string().allow('').default(''),
+  });
+
 /** The app refuses to start when a needed setting is missing or still a placeholder. */
 export const envSchema = Joi.object({
   NODE_ENV: Joi.string()
@@ -24,12 +33,21 @@ export const envSchema = Joi.object({
   VOID_WINDOW_HOURS: Joi.number().positive().default(24),
   JOBS_ENABLED: Joi.boolean().default(true),
   JOBS_INTERVAL_SECONDS: Joi.number().min(1).default(10),
-  // "console" prints codes in the server log, so it is refused in production.
-  SMS_DRIVER: Joi.string()
-    .valid('none', 'console')
+  // How phones are checked. "console" prints codes in the server log, so it is
+  // refused in production. "whatsapp" is free: the person sends us the code.
+  PHONE_CHECK: Joi.string()
+    .valid('none', 'console', 'whatsapp')
     .default('none')
-    // oxlint-disable-next-line unicorn/no-thenable -- this is how Joi writes conditions
-    .when('NODE_ENV', { is: 'production', then: Joi.valid('none') }),
+    .when('NODE_ENV', {
+      is: 'production',
+      // oxlint-disable-next-line unicorn/no-thenable -- this is how Joi writes conditions
+      then: Joi.invalid('console').messages({
+        'any.invalid': 'PHONE_CHECK must be none or whatsapp in production',
+      }),
+    }),
+  WHATSAPP_NUMBER: forWhatsApp(Joi.string().pattern(/^[1-9]\d{7,14}$/)),
+  WHATSAPP_APP_SECRET: forWhatsApp(Joi.string().min(16)),
+  WHATSAPP_VERIFY_TOKEN: forWhatsApp(Joi.string().min(16)),
   MAIL_HOST: Joi.string().allow('').default(''),
   MAIL_PORT: Joi.number().default(587),
   MAIL_USER: Joi.string().allow('').default(''),

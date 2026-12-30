@@ -11,6 +11,7 @@ import { PasswordService } from './password.service.js';
 import { PhoneService } from './phone.service.js';
 import { RolesGuard } from './roles.guard.js';
 import { TokenService } from './token.service.js';
+import { WhatsAppController } from './whatsapp.controller.js';
 
 @Global()
 @Module({
@@ -24,7 +25,7 @@ import { TokenService } from './token.service.js';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, WhatsAppController],
   providers: [
     AuthService,
     PasswordService,

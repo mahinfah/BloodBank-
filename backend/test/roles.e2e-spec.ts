@@ -12,6 +12,8 @@ const ROUTES: Record<string, Role[] | 'public'> = {
   'POST /auth/requester/register': 'public',
   'POST /auth/staff/register': 'public',
   'POST /auth/login': 'public',
+  'GET /webhooks/whatsapp': 'public',
+  'POST /webhooks/whatsapp': 'public',
   'POST /auth/phone/start': ALL,
   'POST /auth/phone/confirm': ALL,
   'GET /auth/phone/status': ALL,

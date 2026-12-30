@@ -159,6 +159,7 @@ describe('Features', () => {
       await w.ok('POST', '/auth/phone/confirm', donor, { code: fresh });
       expect(await w.ok('GET', '/auth/phone/status', donor)).toEqual({
         verified: true,
+        problem: null,
       });
     });
 
