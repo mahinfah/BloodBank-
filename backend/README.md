@@ -94,3 +94,9 @@ TEST_DB_USER=postgres TEST_DB_PASSWORD=your_password npm run test:e2e
 ```
 
 The second command creates a new database for each test file and removes it afterwards. `test/journeys.e2e-spec.ts` holds the journeys from the design, and `test/roles.e2e-spec.ts` checks every route against every role.
+
+## Automatic checks
+
+`.github/workflows/pipeline.yml` runs on every push and pull request: install, lint, type check, test on a temporary PostGIS database, and build. Run the same checks yourself with `npm run lint`, `npm run typecheck`, the two test commands above and `npm run build`.
+
+On `main`, after every check passes, it builds the Docker image `ghcr.io/mahinfah/bloodbank-backend` for Intel/AMD and Arm servers. Deployment is not connected yet, because no host has been chosen.
