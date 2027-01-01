@@ -70,6 +70,24 @@ Prices and limits were checked on 30 December 2026.
 | Ready-again date | The donor sees the date and gets one reminder | `checkEligibility` in `src/donors/eligibility.service.ts`, `readyAgain` in `src/jobs/jobs.service.ts` |
 | Donor circles | Regular donors take turns for a patient who needs blood often | `src/donor-circles/donor-circles.service.ts` |
 
+## Dashboard charts
+
+Each role has one route that returns all charts of its dashboard. People see their own numbers only, and staff see their own hospital only.
+
+| Route | Bar | Line | Doughnut |
+| --- | --- | --- | --- |
+| `GET /dashboard/donor` | Donations by month | | How requests to this donor ended |
+| `GET /dashboard/requester` | Blood needed and received by month | | Requests by stage |
+| `GET /dashboard/staff` | Stock by group: free, on hold, minimum | Units in and out by month | Requests to the hospital by stage |
+| `GET /dashboard/admin` | Units still needed and free stock by group | New and fulfilled requests by month | Active donors by group |
+
+Every chart has a `type`, a `title`, `labels`, and `series` with one number per label. For Chart.js, `labels` goes in as it is, and each series becomes a dataset with `name` as its `label`.
+
+- `?months=6` changes the period, from 3 to 24. The normal value is 12. Months follow the calendar in Bangladesh, and a month without data is 0. Charts with "now" or "active" in the title ignore the period.
+- `?componentType=PLASMA` changes the kind of blood in the stock charts for staff and admin. The normal value is `RED_CELLS`.
+
+The code is in `src/dashboard/dashboard.service.ts`.
+
 ## How a request moves
 
 `PENDING_VERIFICATION` → `OPEN` → `STOCK_HELD` or `SEARCHING` → `MATCHED` → `FULFILLED`. It can also end as `CANCELLED` or `EXPIRED`.

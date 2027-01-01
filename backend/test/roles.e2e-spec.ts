@@ -107,6 +107,10 @@ const ROUTES: Record<string, Role[] | 'public'> = {
   'GET /settings': [A],
   'PUT /settings/{key}': [A],
   'GET /admin/stats': [A],
+  'GET /dashboard/donor': [D],
+  'GET /dashboard/requester': [R],
+  'GET /dashboard/staff': [S],
+  'GET /dashboard/admin': [A],
 };
 
 describe('4. Each role is refused on every other role’s routes', () => {
